@@ -1,0 +1,16 @@
+// doors are solid: nobody passes a closed or half-open leaf, no leaf cuts through a body, every door can open far enough
+const H = require('./page.cjs'), path = require('path');
+(async () => { const b = await H.launch(), p = await H.open(b, 'file://' + path.join(__dirname, '../game/index.html'), { viewport: { width: 320, height: 200 } }); await p.waitForFunction(() => window.__mm && __mm.mode === 'title', null, { timeout: 40000 });
+  const r = await p.evaluate(() => {
+    const Sim = __mm.S.constructor, I = { mx: 0, mz: 0, yaw: 0, pitch: 0, btn: 0, tgt: 255 }, out = [], n = { doors: 0, player: 0, friend: 0, him: 0 }, B = (S) => S.p.filter(q => q.on).concat(S.m.on ? [S.m] : []);
+    const leafGap = (L, e, q) => { const w = e.d === 'W', f = (w ? -Math.PI / 2 : 0) + L.da[e.i], hx = w ? e.x : e.cx, hz = w ? e.cz : e.z, ux = Math.cos(f), uz = -Math.sin(f), t = Math.max(0, Math.min(.96, (q.x - hx) * ux + (q.z - hz) * uz)); return Math.hypot(q.x - hx - ux * t, q.z - hz - uz * t); };
+    for (let ch = 0; ch < 6; ch++) {
+      const S0 = new Sim(ch, 7, 0), ds = S0.L.dl.map(e => e.i); for (const i of ds) {
+        const e0 = S0.L.ents[i]; if (e0.dead) continue; const w = e0.d === 'W'; n.doors++;
+        for (const side of [-1, 1]) for (const who of ['player', 'friend', 'him']) {
+          const S = new Sim(ch, 7, 0), L = S.L, e = L.ents[i], at = k => w ? [e.x + k, e.z] : [e.x, e.z + k]; S.step = -1; S.ent[i] = 0; S.p[1].on = 0; S.m.on = 0; const [ax, az] = at(-1.5 * side), [bx, bz] = at(1.5 * side); if (L.collide(ax, az, .2, null, true) || L.collide(bx, bz, .2, null, true)) continue; const id = 'ch' + (ch + 1) + ' ' + (e.id || i) + ' ' + who + ' ' + side; let q, min = 9, early = 0, crossed = 0, prev = -side;
+          const P = S.p[0]; if (who === 'player') { q = P; [q.x, q.z] = at(-1 * side); q.yaw = Math.atan2(-(bx - ax), -(bz - az)); } else if (who === 'friend') { [P.x, P.z] = at(2.4 * side); if (L.collide(P.x, P.z, .2, null, true)) continue; q = S.p[1]; q.on = q.npc = 1; q.stay = 0; [q.x, q.z] = at(-1.5 * side); } else { P.on = 0; q = S.m; [q.x, q.z] = at(-1.5 * side); S.mgr(q.x, q.z, 3); q.tx = bx; q.tz = bz; q.cool = 0; }
+          for (let k = 0; k < 240; k++) { if (who === 'player') { S.update(1 / 30, { ...I, yaw: q.yaw, mz: k > 20 ? 127 : 0 }, I); if (k === 45) S.set(i, 1); if (k === 44 && (w ? (q.x - e.x) : (q.z - e.z)) * side > 0) out.push(id + ' went through while closed'); } else S.update(1 / 30, I, I); const pos = (w ? q.x - e.x : q.z - e.z) * side, off = w ? Math.abs(q.z - e.z) : Math.abs(q.x - e.x); if (off < .6 && pos > -.15 && !(S.ent[i] & 1 && L.dp[i])) early = 1; if (pos > .3) crossed = 1; min = Math.min(min, leafGap(L, e, q)); if (crossed && pos > 1.2) break; }
+          if (early) out.push(id + ' early'); if (min < .12) out.push(id + ' leaf through body ' + min.toFixed(2)); if (!crossed && who === 'player') out.push(id + ' cannot pass'); if (crossed) n[who]++;
+        } } } return { n, out }; });
+  console.log(JSON.stringify(r.n), r.out.length ? 'FAIL ' + r.out.length + '\n' + r.out.slice(0, 40).join('\n') : 'doors ok'); await b.close(); process.exit(r.out.length ? 1 : 0); })().catch(e => { console.log('FAIL', String(e.stack).slice(0, 600)); process.exit(1); });

@@ -1,0 +1,8 @@
+// what is said in each mode: node talk.cjs [-v]; fails when a co-op game plays a solo-only line, or the other way round
+const G = require('./load.cjs')(), makeBot = require('./bot.cjs'), v = process.argv.includes('-v'), out = {};
+const hear = (ch, coop, seed) => { const S = new G.Sim(ch, seed, coop); const H = new Map(); S.begin(); const b = [makeBot(G, S, 0, {}), makeBot(G, S, 1, {})]; for (let i = 0; i < 30 * 2400 && S.over < 2; i++) { for (const e of S.ev) if (e[0] === G.EV.SAY && !H.has(e[1])) H.set(e[1], (S.q[S.step] || {}).id); S.ev.length = 0; for (const p of S.p) { p.inv = 1; p.found = 0; p.san = 80; } S.update(G.TICK, b[0].step(), coop ? b[1].step() : null); } for (const e of S.ev) if (e[0] === G.EV.SAY && !H.has(e[1])) H.set(e[1], 'end'); return { H, over: S.over, end: S.ending }; };
+let bad = 0; const t = i => { const l = G.LINES[i]; return ['راوی', 'سامان', 'آریا', 'مدیر', 'صدا'][l.who] + ': ' + G.TXT[l.t][1]; }, radio = i => /^\(بی‌سیم\)/.test(G.TXT[G.LINES[i].t][1]);
+for (let ch = 0; ch < 6; ch++) { const s = hear(ch, 0, 5 + ch), c = hear(ch, 1, 5 + ch); console.log(`== chapter ${ch + 1}: solo ${s.H.size} lines (over ${s.over}), co-op ${c.H.size} lines (over ${c.over})`);
+  for (const i of c.H.keys()) if (radio(i)) { bad++; console.log('  FAIL co-op hears the kidnapped friend on the radio: ' + t(i)); }
+  for (const i of [...new Set([...s.H.keys(), ...c.H.keys()])].sort((a, b) => a - b)) if (v || !s.H.has(i) || !c.H.has(i)) console.log(`  ${s.H.has(i) ? 'S' : '-'}${c.H.has(i) ? 'C' : '-'} ${i} [${s.H.get(i) || c.H.get(i)}] ${t(i)}`); }
+console.log(bad ? bad + ' wrong' : 'talk ok'); process.exit(bad ? 1 : 0);

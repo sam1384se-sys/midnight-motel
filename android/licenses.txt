@@ -1,0 +1,5 @@
+This app contains:
+- V8 JavaScript engine, Copyright the V8 project authors (BSD 3-Clause)
+- J2V8, Copyright EclipseSource and others (Eclipse Public License 1.0), https://github.com/eclipsesource/J2V8
+- Vazirmatn font, Copyright The Vazirmatn Project Authors (SIL Open Font License 1.1), see font-license.txt
+- WebRTC, Copyright The WebRTC project authors (BSD 3-Clause), build by Stream.io (Apache License 2.0), https://github.com/GetStream/webrtc-android

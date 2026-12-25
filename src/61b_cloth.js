@@ -1,0 +1,7 @@
+/* ===== CLOTH: folds simulated once in Blender (tools/blender-cloth.py), stored as small int16 grids (0.1 mm steps) ===== */
+let CLOTH_STEP = 1;
+const cloth = (m, name, o = {}) => {
+  const D = CLOTH[name]; if (!D.p) { const s = atob(D.d), n = s.length >> 1; D.p = new Float32Array(n); for (let i = 0; i < n; i++) { let v = s.charCodeAt(i * 2) | s.charCodeAt(i * 2 + 1) << 8; if (v > 32767) v -= 65536; D.p[i] = v / 1e4; } }
+  const { nx, ny, p } = D, st = CLOTH_STEP, cx = Math.ceil((nx - 1) / st) + 1, cy = Math.ceil((ny - 1) / st) + 1, X = i => Math.min(nx - 1, i * st), Y = j => Math.min(ny - 1, j * st), sc = o.us || 1, a = [0, 0, 0], b = [0, 0, 0], g = (i, j, k) => p[(clamp(j, 0, ny - 1) * nx + clamp(i, 0, nx - 1)) * 3 + k], sg = o.flip ? -1 : 1, sd = o.dbl ? 2 : 1;
+  for (let q = 0; q < sd; q++) { const base = m.n, ns = q ? -sg : sg; for (let j = 0; j < cy; j++) for (let i = 0; i < cx; i++) { const x = X(i), y = Y(j); for (let k = 0; k < 3; k++) { a[k] = g(x + st, y, k) - g(x - st, y, k); b[k] = g(x, y + st, k) - g(x, y - st, k); } m.v(g(x, y, 0), g(x, y, 1), g(x, y, 2), (b[1] * a[2] - b[2] * a[1]) * ns, (b[2] * a[0] - b[0] * a[2]) * ns, (b[0] * a[1] - b[1] * a[0]) * ns, x / (nx - 1) * sc, y / (ny - 1) * sc * ny / nx); } for (let j = 0; j < cy - 1; j++) for (let i = 0; i < cx - 1; i++) { const A = base + j * cx + i, B = A + 1, C = A + cx, E = C + 1; if (ns > 0) m.idx.push(A, C, B, B, C, E); else m.idx.push(A, B, C, B, E, C); } } return m;
+};

@@ -1,0 +1,19 @@
+# cd server && npx wrangler deploy
+name = "midnight-motel"
+main = "relay-server.mjs"
+compatibility_date = "2025-06-01"
+
+[assets]                      # the game is served from the same address as the relay
+directory = "../game"
+binding = "ASSETS"
+
+[vars]
+LOCATION_HINT = "me"          # "me" Middle East, "weur" / "eeur" Europe (Frankfurt side)
+
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "Room"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Room"] # SQLite-backed objects are included in the free plan

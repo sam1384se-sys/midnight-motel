@@ -1,0 +1,7 @@
+// plays chapters to the end while the game is closed and reopened every 20 seconds of play: node resume.cjs <seed> [coop]
+const G = require('./load.cjs')(), makeBot = require('./bot.cjs'), seed = +(process.argv[2] || 3), coop = +(process.argv[3] || 0); let bad = 0; const cnt = {}; /* a scripted scene starts over when reopened in the middle, so at most 3 times per step */
+for (let ch = 0; ch < 6; ch++) { let S = new G.Sim(ch, seed, coop); S.begin(); const mk = () => [0, 1].map(i => makeBot(G, S, i, { rescue: 1 })); let b = mk(), t0 = 0, st = -1, T = 0, n = 0, last = 0, why = '';
+  const step = () => { for (const p of S.p) { p.inv = 1; p.found = 0; p.san = 80; } S.update(G.TICK, b[0].step(), coop ? b[1].step() : null); S.ev.length = 0; };
+  while (T < 3600) { T += G.TICK; if (S.step !== st) { st = S.step; t0 = T; } step(); if (S.over) break; if (T - t0 > 500) { why = 'stuck at ' + S.q[st].id + ' ' + b[0].fail; break; }
+    if (T - last > 20 && (cnt[ch + '|' + st] || 0) < 3) { const s = S.live(); if (s) { cnt[ch + '|' + st] = (cnt[ch + '|' + st] || 0) + 1; last = T; n++; const c = JSON.parse(JSON.stringify(s)), cp = JSON.parse(JSON.stringify(S.cp)), old = S; S = new G.Sim(ch, seed, coop); S.load(c); S.cp = cp; if (S.step !== old.step) { why = 'step changed ' + old.step + ' > ' + S.step; break; } b = mk(); } } }
+  const ok = S.over >= 2; if (!ok) bad++; console.log('ch' + (ch + 1), coop ? 'co-op' : 'solo', ok ? 'finished' : 'FAIL ' + (why || 'over ' + S.over), (T / 60).toFixed(1) + ' min, reopened ' + n + ' times'); } process.exit(bad ? 1 : 0);

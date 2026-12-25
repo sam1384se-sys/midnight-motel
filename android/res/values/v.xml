@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app">متل نیمه‌شب</string>
+  <style name="Game" parent="@android:style/Theme.Material.NoActionBar.Fullscreen">
+    <item name="android:windowBackground">@color/night</item>
+    <item name="android:colorAccent">#ffff3b5c</item>
+  </style>
+  <color name="night">#ff05070c</color>
+</resources>

@@ -1,0 +1,11 @@
+# signing key: never publish it
+*.jks
+*.keystore
+.env
+.dev.vars
+.wrangler/
+node_modules/
+# built packages (see Releases)
+*.apk
+*.exe
+*.zip

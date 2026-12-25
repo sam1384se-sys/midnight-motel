@@ -1,0 +1,12 @@
+// the guide: for many layouts of every chapter, lose one's way in each step and compare the named room with where the things really are
+const G = require('./load.cjs')(); let bad = 0, hints = 0, photo = 0; const steps = new Set(), mute = new Set();
+const H = (S, sec) => { const out = []; for (let i = 0; i < sec / G.TICK; i++) { S.idle = 0; S.m.on = 0; S.sc = null; for (const p of S.p) { p.inv = 1; p.san = 80; } const st = S.step; S.update(G.TICK, { mx: 0, mz: 0, yaw: 0, pitch: 0, btn: 0, tgt: 255 }, null); for (const e of S.ev) if (e[0] === G.EV.MSG && (e[2] === 4 || e[2] === 3)) out.push([st, e[2], e[3]]); S.ev.length = 0; if (S.step !== st) break; } return out; };
+for (let ch = 0; ch < 6; ch++) for (let seed = 1; seed <= 6; seed++) { const S = new G.Sim(ch, seed, 0); S.begin(); const L = S.L;
+  for (let n = 0; n < S.q.length; n++) { const q = S.q[n]; S.timers.length = 0; S.setStep(n); if (S.step !== n) continue; S.ev.length = 0; const k = 'ch' + (ch + 1) + ' ' + q.id;
+    const total = S.goals(q).length || 1; for (let g = 0; g < total; g++) { const h = H(S, 47); if (S.step !== n) break; if (!h.length) { mute.add(k); break; }
+      const [, kind, d] = h[0]; hints++; steps.add(k); if (kind === 3) { const want = q.room ? L.rid[q.room] : L.roomAt(q.r[0], q.r[1]); if (L.rooms[d] !== want || !(want.n >= 0)) { bad++; console.log('BAD room', k, seed, L.rooms[d] && L.rooms[d].name); } break; }
+      const e = L.ents[d], real = S.goals(q); if (!real.includes(e) || !L.rooms[e.room] || L.roomAt(e.x, e.z) !== L.rooms[e.room]) { bad++; console.log('BAD', k, seed, e && e.id); }
+      if (q.tg) { if (q.id === 'chute' && L.rooms[e.room].name !== 'linen') bad++; break; } if (e.k === 'cont') { S.ent[e.i] |= 1; } else { S.ent[e.i] = e.k === 'gauge' ? e.n : S.ent[e.i] | 1; if (q.id === 'photos') photo++; } } } }
+/* chapter 3: the list on the wall, the numbers on the doors and the photos must agree */
+for (let seed = 1; seed <= 200; seed++) { const S = new G.Sim(2, seed, 0), L = S.L, a = L.id.list.arg, tx = v => typeof v === 'object' ? v.t : v; for (let i = 0; i < 4; i++) { const e = L.id['ph' + i], o = L.id['fr' + i].ord, r = L.rooms[e.room]; if ('r' + a[8 + o] !== r.name || tx(a[4 + o]) !== L.id['fr' + i].n || L.id['d_' + r.name].num !== +a[8 + o]) { bad++; console.log('BAD list', seed, i); } } }
+console.log(hints + ' hints in ' + steps.size + ' steps, photos ' + photo + ', wrong ' + bad); console.log('no hint (waiting or running): ' + [...mute].join(', ')); process.exit(bad ? 1 : 0);
