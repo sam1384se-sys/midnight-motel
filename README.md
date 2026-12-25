@@ -65,14 +65,14 @@
 
 | پوشه | چی توشه |
 |---|---|
-| `src/` | کد اصلی بازی |
+| `src` | کد اصلی بازی |
 | `game/index.html` | بازی ساخته‌شده، آماده‌ی اجرا |
-| `server/` | سرور حالت دونفره (Cloudflare Workers یا Node.js) |
-| `android/` | نسخه‌ی اندروید |
-| `windows/` | نسخه‌ی ویندوز و فایل نصب |
-| `tests/` | تست‌های خودکار |
-| `press/` | عکس‌های Full HD بازی |
-| `pictures/` | راهنمای تصویری (داستان رو لو می‌ده!) |
+| `server` | سرور حالت دونفره (Cloudflare Workers یا Node.js) |
+| `android` | نسخه‌ی اندروید |
+| `windows` | نسخه‌ی ویندوز و فایل نصب |
+| `tests` | تست‌های خودکار |
+| `press` | عکس‌های Full HD بازی |
+| `pictures` | راهنمای تصویری (داستان رو لو می‌ده!) |
 
 ### ساختن بازی
 
@@ -101,9 +101,9 @@ npx wrangler deploy
 
 ## سازنده
 
-نویسنده و سازنده: **سامان آسخی** | استودیو Saman Designer | اینستاگرام: [@saman_designer_](https://www.instagram.com/saman_designer_/)
+نویسنده و سازنده: **سامان آسخی** | استودیو Saman Designer | اینستاگرام: [&lrm;@saman_designer_&lrm;](https://www.instagram.com/saman_designer_/)
 
-با حضور **آریا رحمتی**. شخصیت «آریا» با الهام از Aria Keoxer ساخته شده و عکس‌های پوشه‌ی `posters/` مال خودشه.
+با حضور **آریا رحمتی**. شخصیت «آریا» با الهام از Aria Keoxer ساخته شده و عکس‌های پوشه‌ی `posters` مال خودشه.
 
 داستان، مهمون‌ها و همه‌ی حرف‌هاشون خیالیه.
 
