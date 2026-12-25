@@ -9,6 +9,10 @@
 
 بدون نصب، روی کامپیوتر، اندروید و آیفون (Safari با iOS 15 به بالا).
 
+### 📱 [دانلود نسخه‌ی اندروید (APK، حدود ۴۷ مگابایت)](https://github.com/sam1384se-sys/midnight-motel/raw/main/download/midnight-motel.apk)
+
+یک‌نفره بدون اینترنت هم اجرا می‌شه. موقع نصب ممکنه هشدار «ناشناس» بده، چون بازی توی استور نیست.
+
 ![تابلوی نئون متل](docs/01-motel-neon-sign.jpg)
 
 | | |
@@ -70,6 +74,7 @@
 | `server` | سرور حالت دونفره (Cloudflare Workers یا Node.js) |
 | `android` | نسخه‌ی اندروید |
 | `windows` | نسخه‌ی ویندوز و فایل نصب |
+| `download` | فایل نصب اندروید |
 | `tests` | تست‌های خودکار |
 | `press` | عکس‌های Full HD بازی |
 | `pictures` | راهنمای تصویری (داستان رو لو می‌ده!) |

@@ -7,5 +7,6 @@
 node_modules/
 # built packages (see Releases)
 *.apk
+!download/midnight-motel.apk
 *.exe
 *.zip
